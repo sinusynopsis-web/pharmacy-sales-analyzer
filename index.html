@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacy Sales Analyzer</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+background: #eef4f8;
+padding: 20px;
+max-width: 800px;
+margin: auto;
+}
+h1 {color: #075985;}
+textarea {
+width: 100%;
+height: 180px;
+box-sizing: border-box;
+padding: 12px;
+}
+button {
+background: #075985;
+color: white;
+padding: 12px;
+border: none;
+border-radius: 6px;
+margin: 10px 0;
+}
+table {
+width: 100%;
+border-collapse: collapse;
+background: white;
+}
+td, th {
+padding: 12px;
+border: 1px solid #ddd;
+text-align: left;
+}
+</style>
+</head>
+<body>
+<h1>Pharmacy Sales Analyzer</h1>
+<p>Enter doctor names and quantities, separated by commas. Use fictional or anonymized data only.</p>
+<textarea id="data">Doctor A,10
+Doctor B,5
+Doctor A,15
+Doctor C,8</textarea>
+<button onclick="analyze()">Analyze Sales</button>
+<p id="status"></p>
+<table>
+<thead>
+<tr><th>Doctor</th><th>Total Quantity</th></tr>
+</thead>
+<tbody id="result"></tbody>
+</table>
+<script>
+function analyze() {
+const totals = new Map();
+let skipped = 0;
+document.getElementById("data").value
+.split(/\r?\n/).forEach(line => {
+if (!line.trim()) return;
+const parts = line.split(",");
+const name = parts[0].trim();
+const qty = Number(parts[1]);
+if (parts.length !== 2 || !name ||
+!parts[1].trim() || !Number.isFinite(qty)) {
+skipped++;
+return;
+}
+totals.set(name, (totals.get(name) || 0) + qty);
+});
+const result = document.getElementById("result");
+result.replaceChildren();
+[...totals].sort((a,b) => b[1]-a[1])
+.forEach(([name, qty]) => {
+const row = result.insertRow();
+row.insertCell().textContent = name;
+row.insertCell().textContent = qty;
+});
+document.getElementById("status").textContent =
+"Total doctors: " + totals.size +
+" | Invalid rows skipped: " + skipped;
+}
+</script>
+</body>
+</html>
